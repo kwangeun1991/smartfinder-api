@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: smartfinder-api
+  datasource:
+    url: jdbc:h2:mem:smartfinder;MODE=MySQL;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password:
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+  cache:
+    type: simple
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: 8081
+
+app:
+  demo-data:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,caches
+
+---
+# docker compose 실행용: MySQL + Redis 캐시
+spring:
+  config:
+    activate:
+      on-profile: docker
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:3306/${DB_NAME:smartfinder}?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    username: ${DB_USER:app}
+    password: ${DB_PASSWORD:app}
+  jpa:
+    hibernate:
+      ddl-auto: update
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: 6379
+  cache:
+    type: redis
+    redis:
+      # 카테고리는 변경 시 워밍업으로 덮어쓰므로 TTL 은 워밍업이 실패했을 때의 안전장치다.
+      time-to-live: 30m
+      key-prefix: "smartfinder:"
